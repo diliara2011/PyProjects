@@ -43,26 +43,97 @@ class film():
     copy: int
 
 
+def input_int(message, min_number, max_number):
+    is_correct_input = False
+
+    while is_correct_input == False:
+        try:
+            number = int(input(message).strip())
+
+            if number < min_number or number > max_number:
+                print(
+                    f"Ошибка ввода. Значение должно быть в границах от {min_number} до {max_number}"
+                )
+                is_correct_input = False
+            else:
+                is_correct_input = True
+        except:
+            print(f"Ошибка ввода. Вы ввели не число")
+            is_correct_input = False
+
+    return number
+
+def input_float(message, min_number, max_number):
+    is_correct_input = False
+
+    while is_correct_input == False:
+        try:
+            number = float(input(message).strip())
+
+            if number < min_number or number > max_number:
+                print(
+                    f"Ошибка ввода. Значение должно быть в границах от {min_number} до {max_number}"
+                )
+                is_correct_input = False
+            else:
+                is_correct_input = True
+        except:
+            print(f"Ошибка ввода. Вы ввели не число")
+            is_correct_input = False
+
+    return number
+
+def input_str(message, min_length, max_length):
+    is_correct_input = False
+
+    while is_correct_input == False:
+        str_data = input(message).strip()
+
+        if len(str_data) < min_length or len(str_data) > max_length:
+            print(
+                f"Ошибка ввода. Количество символов должно быть в границах от {min_length} до {max_length}"
+            )
+            is_correct_input = False
+        else:
+            is_correct_input = True
+
+    return str_data
+
+
+
+GLOBAL_FILM_ID = 0
+
+def add_film_to_list(films, film):
+    global GLOBAL_FILM_ID
+    GLOBAL_FILM_ID += 1
+
+    film.id = GLOBAL_FILM_ID
+    films.append(film)
+
 def input_film_data():
     admin_answer = "yes"
     films = []
     while admin_answer == "yes":
         print("Введите данные фильма")
-        name = input("Название: ")
-        genre = input("Жанр: ")
-        director = (input("Режиссер: "))
-        release = int(input("Год релиза: "))
-        duration = int(input("Длительность: "))
-        rating = float(input("Рейтинг: "))
-        price = int(input("цена: "))
-        copy = int(input("кол-во копий: "))
+        name = input_str("Название: ", 1, 25)
+        genre = input_str("Жанр: ", 1, 15)
+        director = input_str("Режиссер: ", 1, 20)
+        release = input_int("Год релиза: ", 1895, 2027)
+        duration = input_int("Длительность: ", 1, 10000)
+        rating = input_float("Рейтинг: ", 1, 10)
+        price = input_int("Цена: ", 0, 10000)
+        copy = input_int("Кол-во копий: ", 0, 10000)
 
-        films.append(film(0, name, genre, director,release, duration,rating, price, copy ))
+        new_film = film(0, name, genre, director, release, duration,rating, price, copy)
+        add_film_to_list(films, new_film)
 
         os.system('cls')
-        admin_answer = (input("Хотите добавить еще фильм?(yes/no)"))
+        admin_answer = (input("Хотите добавить еще фильм?(yes/no): "))
 
     return films
+
+
+
 
 #dfghjkl
 # 1 поиск фильмов
@@ -251,12 +322,12 @@ def top_3_by_raiting(films):
 def increase_price_for_old_films(films):
 
     if len(films) == 0:
-        print("Нет фильмов дл яобработки.")
+        print("Нет фильмов для обработки.")
 
         return
 
     os.system('cls')
-    print("Увеличение цены дл яфильмов до 2000 года\n" + "=" * 50)
+    print("Увеличение цены для фильмов до 2000 года\n" + "=" * 50)
 
     print("Введите процент увеличения цены(пример: 10б 25б 40):")
     try:
@@ -342,6 +413,48 @@ def delete_film_by_rating(films):
     return retained_films
 
 
+# дополнительные функции:
+# 1. вывести фильмы дороже указанной суммы
+def print_films_more_expensive(films):
+    user_price = int(input("Введите минимальную цену: "))
+    correct_films = []
+    for film in films:
+        if film.price > user_price:
+            correct_films.append(film)
+    return correct_films
+
+# 2. изменить жанр фильма по ИД
+def find_film_by_id(films, id):
+    for i in range(len(films)):
+        if films[i].id == id:
+            return i
+
+    return -1
+
+def change_genre_by_id(films):
+    id = int(input("Введите id фильма: "))
+    user_index = find_film_by_id(films, id)
+
+    if user_index == -1:
+        print(f"Фильм с id = {id} не найден")
+        return
+    
+    new_genre = input("Введите новый жанр: ").strip()
+    films[user_index].genre = new_genre
+    print(f"Жанр фильма '{films[user_index].name}' изменен на '{new_genre}'")
+    
+# 5. Вывести уникальных режиссеров
+def find_unique_director(film):
+    unique_director = []
+    for film in films:
+        
+        if film.diractor not in unique_director:
+            unique_director.append(film.director)
+    
+    print("УНИКАЛЬНЫЕ РЕЖИССЕРЫ")
+    i = 1
+    for director in unique_director:
+        print(f"{i}. {director}")
 
 
 def main_screen():
@@ -352,89 +465,102 @@ def main_screen():
     print("3. Средняя длительность")
     print("4. ТОП 3 фильма")
     print("5. Жанры фильмов")
-    print("6. Админ")
+    print("6. Вывести всех режиссеров")
+    print("7. Админ")
 
     what_user_want = int(input("Действие: "))
     
     return what_user_want
 
+def cell_input():
+
+    print("-"*40)
+    print("НАЖМИТЕ Enter ДЛЯ ВЫХОДА В ГЛАВНОЕ МЕНЮ")
+    input("Enter: ")
+
 films = []
-what_user_want = main_screen()
 
-if what_user_want == 6:
-    print("Выберите дейтвие\n----------------")
-    print("1. Удалить фильмы с рейтингом ниже 5 ")
-    print("2. Сгрупировать фильмы по жанрам")
-    print("3. Пометить фильмы длительностью более 150 минут как «эпик»")
-    print("4. Увеличить цену фильмов, выпущенных до 2000 года")
-    print("5. Добавить фильм")
-    what_user_want = int(input("Действие: "))
+while True:
+    what_user_want = main_screen()
+
+    if what_user_want == 7:
+        print("Выберите дейтвие\n----------------")
+        print("1. Удалить фильмы с рейтингом ниже 5 ")
+        print("2. Сгрупировать фильмы по жанрам")
+        print("3. Пометить фильмы длительностью более 150 минут как «эпик»")
+        print("4. Увеличить цену фильмов, выпущенных до 2000 года")
+        print("5. Добавить фильм")
+        print("6. Вывести фильмы дороже указанной суммы")
+        print("7. Изменить жанр фильма по ИД")
+        what_user_want = int(input("Действие: "))
 
 
-    if what_user_want == 5:
-        films = input_film_data()
+        if what_user_want == 5:
+            films = input_film_data()
+            cell_input()
+
+        if what_user_want == 1:
+            delete_film_by_rating(films, film)
+            cell_input()
+
+        if what_user_want == 2:
+            print_grouped_films(films)
+            cell_input()
+
+        if what_user_want == 3:
+            tag_duration_more_150_minutes(films)
+            cell_input()
+
+        if what_user_want == 4:
+            increase_price_for_old_films(films)
+            cell_input()
+        
+        if what_user_want == 6:
+            print_films_more_expensive(films)
+            cell_input()
+        
+        if what_user_want == 7:
+            change_genre_by_id(films)
+            cell_input()
+
+        
 
     if what_user_want == 1:
-        delete_film_by_rating(films, film)
+        print("Поиск по году выпуска или по жанру")
+        print("1. Диапозон годов ")
+        print("2. Жанр ")
+        what_user_want = int(input("Действие: "))
+        if what_user_want == 1:
+            find_film_release(films)
+            cell_input()
+        if what_user_want == 2:
+            find_film_genre(films)
+            cell_input()
 
     if what_user_want == 2:
-        print_grouped_films(films)
+        print("Вывести фильмы по длительности или рейтингу?")
+        print("1. Длительности")
+        print("2. Рейтингу")
+        what_user_want = int(input("Действие: "))
+        if what_user_want == 1:
+            sorting_movies_duration(films)
+            cell_input()
+        if what_user_want == 2:
+            sorting_movies_rating(films)
+            cell_input()
 
     if what_user_want == 3:
-        tag_duration_more_150_minutes(films)
+        average_film_duratin(films)
+        cell_input()
 
     if what_user_want == 4:
+        top_3_by_raiting(films)
+        cell_input()
+
+    if what_user_want == 5:
         increase_price_for_old_films(films)
+        cell_input()
 
-    
-
-if what_user_want == 1:
-    print("Поиск по году выпуска или по жанру")
-    print("1. Диапозон годов ")
-    print("2. Жанр ")
-    what_user_want = int(input("Действие: "))
-    if what_user_want == 1:
-        find_film_release(films)
-    if what_user_want == 2:
-        find_film_genre(films)
-
-if what_user_want == 2:
-    print("Вывести фильмы по длительности или рейтингу?")
-    print("1. Длительности")
-    print("2. Рейтингу")
-    what_user_want = int(input("Действие: "))
-    if what_user_want == 1:
-        sorting_movies_duration(films)
-    if what_user_want == 2:
-        sorting_movies_rating(films)
-
-if what_user_want == 1:
-    print("Поиск по году выпуска или по жанру")
-    print("1. Диапозон годов ")
-    print("2. Жанр ")
-    what_user_want = int(input("Действие: "))
-    if what_user_want == 1:
-        find_film_release(films)
-    if what_user_want == 2:
-        find_film_genre(films)
-
-if what_user_want == 2:
-    print("Вывести фильмы по длительности или рейтингу?")
-    print("1. Длительности")
-    print("2. Рейтингу")
-    what_user_want = int(input("Действие: "))
-    if what_user_want == 1:
-        sorting_movies_duration(films)
-    if what_user_want == 2:
-        sorting_movies_rating(films)
-
-if what_user_want == 3:
-    average_film_duratin(films)
-
-if what_user_want == 4:
-    top_3_by_raiting(films)
-
-if what_user_want == 5:
-    increase_price_for_old_films(films)
-
-
+    if what_user_want == 6:
+        find_unique_director(film)
+        cell_input()
